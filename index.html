@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Function of Underlinded of Highlighted Portion in a Text</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --background-color: #f8f9fa;
+            --text-color: #343a40;
+            --card-background: #ffffff;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background-color: var(--card-background);
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        h2, h3 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        /* Forms and Inputs */
+        input[type="text"], select {
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        /* Buttons */
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 11px 20px; /* Slightly adjusted padding */
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        .btn-success:hover {
+            background-color: #1e7e34;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        .btn-danger:hover {
+            background-color: #bd2130;
+        }
+
+        /* Quiz Specific Styles */
+        .question-title {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .option {
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: var(--primary-color);
+        }
+
+        .selected {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .correct {
+            background-color: var(--success-color) !important;
+            color: white;
+        }
+
+        .incorrect {
+            background-color: var(--danger-color) !important;
+            color: white;
+        }
+
+        .hint-box {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #ffeeba;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* Results Page Styles */
+        .results-summary {
+            font-size: 1.2em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .incorrect-solution {
+            border: 1px solid var(--danger-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            background-color: #f8d7da;
+        }
+
+        .solution-math {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        
+        .solution-math p, .solution-math ul, .solution-math ol {
+            margin: 5px 0;
+        }
+        
+        .theory-box {
+            border-left: 5px solid var(--primary-color);
+            padding: 10px;
+            margin: 10px 0;
+            background-color: #f0f8ff;
+        }
+        
+        .tts-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+        .tts-controls select {
+             width: 250px;
+        }
+
+        /* Added style for the highlighted/bolded text in the questions */
+        .highlighted-text {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+    </style>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Function of Underlined or Highlighted Portion in a Text</h1>
+    </header>
+
+    <div class="container">
+        <div id="app-container">
+            <div class="card">
+                <h2>Function Question Strategy</h2>
+                <p>This section focuses on the fastest way to solve questions that ask for the *function* of a highlighted or specific sentence.</p>
+                <input type="text" id="student-name" placeholder="Enter your name" value="">
+                <div class="tts-controls">
+                    <select id="voice-select"></select>
+                    <button onclick="speakContent('home-content-for-tts')">Start Reading</button>
+                </div>
+                <button class="btn-success" onclick="startTest()">Start Practice (10 Questions)</button>
+            </div>
+            
+            <div class="card" id="home-content-for-tts">
+                <h2>Core Strategy: Content vs. Function</h2>
+                
+                <div class="methodology-section">
+                    <h3>Example Question</h3>
+                    <p>The following text is adapted from Zora Neale Hurston’s 1921 short story “John Redding Goes to Sea.” John is a child who lives in a town in the woods.</p>
+                    <p>Perhaps ten-year-old John was puzzling to the folk there in the Florida woods for he was an imaginative child and fond of day-dreams. The St. John River flowed a scarce three hundred feet from his back door. On its banks at this point grow numerous palms, luxuriant magnolias and bay trees. On the bosom of the stream float millions of delicately colored hyacinths. <span class="highlighted-text">[John Redding] loved to wander down to the water’s edge, and, casting in dry twigs, watch them sail away down stream to Jacksonville, the sea, the wide world and [he] wanted to follow them.</span></p>
+                    <p>Which choice best describes the function of the highlighted sentence in the text as a whole?</p>
+                    <p>A) It provides an extended description of a location that John likes to visit.</p>
+                    <p>B) It reveals that some residents of John’s town are confused by his behavior.</p>
+                    <p>C) It illustrates the uniqueness of John’s imagination compared to the imaginations of other children.</p>
+                    <p>D) It suggests that John longs to experience a larger life outside the Florida woods.</p>
+                </div>
+                
+                <hr>
+
+                <h3>The 5-Second Function Shortcut</h3>
+                <p>The core strategy is to **identify the relationship** between the sentence and the main purpose of the passage.</p>
+                
+                <ol>
+                    <li>
+                        <h4>STEP 1 — Locate the “job” of the sentence</h4>
+                        <p><strong>Question:</strong> “What job is this sentence doing in the paragraph?”</p>
+                        <p><strong>Answer:</strong> It connects John’s activity to a greater wish or desire.</p>
+                    </li>
+                    <li>
+                        <h4>STEP 2 — Identify the direction the sentence adds</h4>
+                        <p><strong>Category:</strong> Reveal motivation/desire.</p>
+                    </li>
+                    <li>
+                        <h4>STEP 3 — Remove poetic details, keep only the core meaning</h4>
+                        <p><strong>Core meaning:</strong> John wants to go away / see the world.</p>
+                    </li>
+                    <li>
+                        <h4>STEP 4 — Compare options: eliminate content-only answers</h4>
+                        <ul>
+                            <li>A) Describes what he does (content) $\rightarrow$ ❌</li>
+                            <li>B) About the townspeople (unrelated detail) $\rightarrow$ ❌</li>
+                            <li>C) About other children (unmentioned comparison) $\rightarrow$ ❌</li>
+                            <li>D) Shows John’s longing to leave the woods (function) $\rightarrow$ ✔</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <h4>STEP 5 — Confirm: Does this sentence “push the story forward”?</h4>
+                        <p>Yes: it establishes the central motivation of John’s character.</p>
+                    </li>
+                </ol>
+                
+                <hr>
+                
+                <h3>✅ Correct Answer for the Example Question: D</h3>
+                <div class="solution-math">
+                    <p>The correct choice describes the *purpose* or *function* of the statement (revealing John's desire), not merely *what* the statement describes (like a river or twigs).</p>
+                    <p>Function-based answers often use words like: **explain, reveal, suggest, illustrate, challenge, transition, introduce, support.**</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const appContainer = document.getElementById('app-container');
+        let currentPage = 'home';
+        let studentName = '';
+        let currentQuestionIndex = 0;
+        let answers = Array(10).fill(null); // Changed size to 10
+
+        // --- TTS and Voice Functions ---
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let ttsReady = false;
+
+        function populateVoiceList() {
+            voices = synth.getVoices().filter(voice => voice.lang.startsWith('en'));
+            const voiceSelects = document.querySelectorAll('#voice-select');
+            
+            voiceSelects.forEach(voiceSelect => {
+                voiceSelect.innerHTML = '';
+                if (voices.length === 0) {
+                    const option = document.createElement('option');
+                    option.textContent = "No voices loaded (Try refreshing)";
+                    voiceSelect.appendChild(option);
+                    return;
+                }
+                
+                voices.forEach((voice, index) => {
+                    const option = document.createElement('option');
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    option.setAttribute('data-name', voice.name);
+                    option.value = index;
+                    voiceSelect.appendChild(option);
+                });
+                ttsReady = true;
+            });
+        }
+
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = populateVoiceList;
+        } else {
+            setTimeout(populateVoiceList, 100); 
+        }
+
+        function speakContent(elementId) {
+            if (synth.speaking) {
+                synth.cancel();
+                return;
+            }
+            
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            // Get text, cleaning up math notation for better reading
+            let text = element.innerText || element.textContent;
+            text = text.replace(/\$/g, ' dollars'); 
+            text = text.replace(/\\pi/g, 'pi');
+            text = text.replace(/\\sqrt/g, ' square root of ');
+            text = text.replace(/\\frac{(\d+)}{(\d+)}/g, (match, p1, p2) => `${p1} divided by ${p2}`);
+            text = text.replace(/\[|\]|\(|\)|\{|\}|\*|_|\\text|\\binom|\\dots|\\cdot|\\le|\\ge|\\times|\\frac|\\pi/g, ' '); 
+            text = text.replace(/\s+/g, ' ').trim();
+
+
+            const voiceSelect = document.getElementById('voice-select');
+            const selectedVoiceIndex = voiceSelect ? voiceSelect.value : 0;
+            const selectedVoice = voices[selectedVoiceIndex];
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = selectedVoice || voices[0];
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+
+            synth.speak(utterance);
+        }
+
+        // --- View Rendering Functions ---
+
+        function typesetMath() {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+        
+        function startTest() {
+            studentName = document.getElementById('student-name').value || 'Guest Student';
+            currentQuestionIndex = 0;
+            answers = Array(questions.length).fill(null);
+            renderTestPage();
+        }
+
+        function selectAnswer(element, qIndex) {
+            const options = document.querySelectorAll('#options-container .option');
+            options.forEach(opt => opt.classList.remove('selected'));
+
+            element.classList.add('selected');
+            
+            answers[qIndex] = element.getAttribute('data-option');
+        }
+
+        function showHint(qIndex) {
+            const hintBox = document.getElementById(`hint-box-${qIndex}`);
+            if (hintBox) {
+                hintBox.style.display = 'block';
+                typesetMath();
+            }
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestionIndex] === null) {
+                alert("Please select an answer before moving to the next question.");
+                return;
+            }
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderTestPage();
+            } else if (currentQuestionIndex === questions.length - 1) {
+                renderResultsPage();
+            }
+        }
+        
+        function retakeTest() {
+            currentPage = 'home';
+            currentQuestionIndex = 0;
+            answers = Array(questions.length).fill(null);
+            renderHomePage();
+        }
+        
+        function renderHomePage() {
+            appContainer.innerHTML = `
+                <div class="card">
+                    <h2>Function Question Strategy</h2>
+                    <p>This section focuses on the fastest way to solve questions that ask for the *function* of a highlighted or specific sentence.</p>
+                    <input type="text" id="student-name" placeholder="Enter your name" value="${studentName}">
+                    <div class="tts-controls">
+                        <select id="voice-select"></select>
+                        <button onclick="speakContent('home-content-for-tts')">Start Reading</button>
+                    </div>
+                    <button class="btn-success" onclick="startTest()">Start Practice (${questions.length} Questions)</button>
+                </div>
+                
+                <div class="card" id="home-content-for-tts">
+                    <h2>Core Strategy: Content vs. Function</h2>
+                    
+                    <div class="methodology-section">
+                        <h3>Example Question</h3>
+                        <p>The following text is adapted from Zora Neale Hurston’s 1921 short story “John Redding Goes to Sea.” John is a child who lives in a town in the woods.</p>
+                        <p>Perhaps ten-year-old John was puzzling to the folk there in the Florida woods for he was an imaginative child and fond of day-dreams. The St. John River flowed a scarce three hundred feet from his back door. On its banks at this point grow numerous palms, luxuriant magnolias and bay trees. On the bosom of the stream float millions of delicately colored hyacinths. <span class="highlighted-text">[John Redding] loved to wander down to the water’s edge, and, casting in dry twigs, watch them sail away down stream to Jacksonville, the sea, the wide world and [he] wanted to follow them.</span></p>
+                        <p>Which choice best describes the function of the highlighted sentence in the text as a whole?</p>
+                        <p>A) It provides an extended description of a location that John likes to visit.</p>
+                        <p>B) It reveals that some residents of John’s town are confused by his behavior.</p>
+                        <p>C) It illustrates the uniqueness of John’s imagination compared to the imaginations of other children.</p>
+                        <p>D) It suggests that John longs to experience a larger life outside the Florida woods.</p>
+                    </div>
+                    
+                    <hr>
+
+                    <h3>The 5-Second Function Shortcut</h3>
+                    <p>The core strategy is to **identify the relationship** between the sentence and the main purpose of the passage.</p>
+                    
+                    <ol>
+                        <li>
+                            <h4>STEP 1 — Locate the “job” of the sentence</h4>
+                            <p><strong>Question:</strong> “What job is this sentence doing in the paragraph?”</p>
+                            <p><strong>Answer:</strong> It connects John’s activity to a greater wish or desire.</p>
+                        </li>
+                        <li>
+                            <h4>STEP 2 — Identify the direction the sentence adds</h4>
+                            <p><strong>Category:</strong> Reveal motivation/desire.</p>
+                        </li>
+                        <li>
+                            <h4>STEP 3 — Remove poetic details, keep only the core meaning</h4>
+                            <p><strong>Core meaning:</strong> John wants to go away / see the world.</p>
+                        </li>
+                        <li>
+                            <h4>STEP 4 — Compare options: eliminate content-only answers</h4>
+                            <ul>
+                                <li>A) Describes what he does (content) $\rightarrow$ ❌</li>
+                                <li>B) About the townspeople (unrelated detail) $\rightarrow$ ❌</li>
+                                <li>C) About other children (unmentioned comparison) $\rightarrow$ ❌</li>
+                                <li>D) Shows John’s longing to leave the woods (function) $\rightarrow$ ✔</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <h4>STEP 5 — Confirm: Does this sentence “push the story forward”?</h4>
+                            <p>Yes: it establishes the central motivation of John’s character.</p>
+                        </li>
+                    </ol>
+                    
+                    <hr>
+                    
+                    <h3>✅ Correct Answer for the Example Question: D</h3>
+                    <div class="solution-math">
+                        <p>The correct choice describes the *purpose* or *function* of the statement (revealing John's desire), not merely *what* the statement describes (like a river or twigs).</p>
+                        <p>Function-based answers often use words like: **explain, reveal, suggest, illustrate, challenge, transition, introduce, support.**</p>
+                    </div>
+                </div>
+            `;
+            populateVoiceList();
+            typesetMath();
+        }
+
+        function renderTestPage() {
+            currentPage = 'test';
+            const q = questions[currentQuestionIndex];
+            const qNum = currentQuestionIndex + 1;
+            const totalQuestions = questions.length;
+            const selectedAnswer = answers[currentQuestionIndex];
+            
+            // Function to safely inject question text and wrap the bolded sentence
+            function formatQuestionText(text) {
+                const parts = text.split("$$$");
+                if (parts.length === 3) {
+                    return `
+                        ${parts[0]}
+                        <span class="highlighted-text">${parts[1]}</span>
+                        ${parts[2]}
+                    `;
+                }
+                return text.replace(/_______/, '<span style="border-bottom: 2px solid var(--text-color); margin: 0 5px; display: inline-block; width: 80px;">&nbsp;</span>'); // Fallback for safety
+            }
+
+            appContainer.innerHTML = `
+                <div class="card">
+                    <h2>Practice Question ${qNum} of ${totalQuestions}</h2>
+                    <p>Student: **${studentName}**</p>
+                    <div class="tts-controls">
+                        <select id="voice-select"></select>
+                        <button onclick="speakContent('question-content')">Read Question</button>
+                    </div>
+                    <div id="question-content">
+                        <div class="question-title">Which choice best describes the function of the highlighted sentence in the text as a whole?</div>
+                        <p>${formatQuestionText(q.q)}</p>
+                        <div id="options-container">
+                            ${q.options.map((option, index) => `
+                                <div class="option ${selectedAnswer === option.charAt(0) ? 'selected' : ''}" 
+                                     data-option="${option.charAt(0)}" 
+                                     onclick="selectAnswer(this, ${currentQuestionIndex})">
+                                    ${option}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div id="hint-box-${currentQuestionIndex}" class="hint-box">
+                        <p><strong>Hint:</strong></p>
+                        <p>${q.hint}</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="btn-secondary" onclick="showHint(${currentQuestionIndex})">Hint</button>
+                        <button class="btn-success" onclick="nextQuestion()">Next Question</button>
+                    </div>
+                </div>
+            `;
+            populateVoiceList(); 
+            typesetMath();
+        }
+
+        function renderResultsPage() {
+            currentPage = 'results';
+            let correctCount = 0;
+            const incorrectSolutions = [];
+
+            questions.forEach((q, index) => {
+                const studentAnswer = answers[index];
+                const isCorrect = studentAnswer === q.correct;
+                if (isCorrect) {
+                    correctCount++;
+                } else {
+                    // Function to safely inject question text and wrap the bolded sentence
+                    function formatQuestionText(text) {
+                        const parts = text.split("$$$");
+                        if (parts.length === 3) {
+                            return `
+                                ${parts[0]}
+                                <span class="highlighted-text">${parts[1]}</span>
+                                ${parts[2]}
+                            `;
+                        }
+                        return text;
+                    }
+
+                    incorrectSolutions.push({
+                        qNum: index + 1,
+                        question: formatQuestionText(q.q),
+                        studentAnswer: studentAnswer ? studentAnswer : 'N/A',
+                        correctAnswer: q.correct,
+                        solution: q.solution
+                    });
+                }
+            });
+
+            const totalQuestions = questions.length;
+            const reportText = `
+                <div class="results-summary">
+                    <h2>Analysis Report for ${studentName}</h2>
+                    <p>You have completed the practice! You demonstrated excellent focus and diligence in your studies.</p>
+                    <p>You answered **${correctCount}** out of ${totalQuestions} questions correctly.</p>
+                </div>
+                
+                ${incorrectSolutions.length > 0 ? `
+                    <h3>Review of Incorrect Answers</h3>
+                    <p>Please carefully review the solutions for the problems you missed. Use this as an opportunity to reinforce your understanding of the underlying principles of Function questions.</p>
+                    <div id="incorrect-solutions-list">
+                    ${incorrectSolutions.map(item => `
+                        <div class="incorrect-solution">
+                            <h4>Question ${item.qNum}</h4>
+                            <p><strong>Original Question:</strong> ${item.question}</p>
+                            <p><strong>Your Answer:</strong> Option ${item.studentAnswer}</p>
+                            <p><strong>Correct Answer:</strong> Option ${item.correctAnswer}</p>
+                            <p><strong>Detailed Solution:</strong></p>
+                            <div class="solution-math">${item.solution}</div>
+                        </div>
+                    `).join('')}
+                    </div>
+                ` : `
+                    <h3>Perfect Score!</h3>
+                    <p>You answered all questions correctly. Exceptional work!</p>
+                `}
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn-primary" onclick="retakeTest()">Retake Practice</button>
+                </div>
+            `;
+
+            appContainer.innerHTML = `<div class="card" id="results-report">${reportText}</div>`;
+            typesetMath();
+        }
+
+        // Questions data (10 Function Questions)
+        const questions = [
+            // Q1: Function is to signal a structural development/transition
+            { 
+                q: "After the expulsion of the kings, the early Roman Republic sought to establish a system that prevented any single individual from accumulating too much power, a direct reaction to the tyranny they had just overthrown. Magistrates, like the Consuls, were elected annually and often required to consult with the Senate on major decisions. This body, composed primarily of elder statesmen from patrician families, served as the advisory council. $$$However, its initial role as a mere council of elders advising the magistrates quickly evolved into an authoritative and central organ of state power, effectively controlling Rome’s finances and foreign policy.$$$ The shift wasn't marked by a single revolutionary act but by a gradual accretion of influence through precedent and custom.",
+                options: ["A) It details the specific makeup and composition of the Roman Senate, listing the various social classes and officials who were permitted to attend its formal sessions.", "B) It provides a contrasting perspective on the Senate’s early influence by highlighting the initial limitations placed upon it by the newly established Consular offices and popular assemblies.", "C) It signals a crucial chronological and structural development in the Senate’s power, moving the discussion from its intended advisory capacity to its eventual dominant political status.", "D) It argues that the Senate’s control over state finances and foreign policy was the primary reason for the eventual collapse of the Roman Republic and the rise of the Imperial period."], 
+                hint: "The question asks for the sentence's *job*. The sentence describes a change over time: from a 'mere council' to an 'authoritative' organ. Look for the option that describes this change or transition in role.", 
+                solution: "The sentence's function is to show the *evolution* of the Senate's power. It moves the argument from describing the Senate's original, limited role to describing its later, dominant role. This is a crucial **transition** and **signal of development** in the historical analysis. Correct Answer: C", 
+                correct: 'C' 
+            },
+            // Q2: Function is to offer critical interpretation/explaining structure
+            { 
+                q: "The protagonist, Elias, spends much of the narrative wandering through the desolate, ruined landscapes of the city, a man seemingly detached from any future or hope. His recollections are fragmented, often drifting between the trenches of the war and the quiet, pre-war life he once knew. These shifts emphasize his struggle to mentally reconcile the past with the present horror. $$$His physical journey through the crumbling city streets mirrors his internal fragmentation, creating a structural parallel that reinforces the novel’s central themes of trauma and disillusionment.$$$ The author employs this technique deliberately, ensuring the setting is not merely a backdrop but an active participant in Elias’s psychological decay.",
+                options: ["A) It introduces the physical journey of the protagonist, Elias, detailing the specific routes he takes and the landmarks he passes within the ruined city.", "B) It offers a critical interpretation of the novel’s structure, explaining how the author uses the setting to reflect and intensify the protagonist’s emotional state.", "C) It serves as a contrasting argument, suggesting that the setting’s deterioration is less significant than the protagonist’s internal memories of the war.", "D) It summarizes the central plot elements of the novel, revealing why the main character is unable to move past his wartime experiences and find peace."], 
+                hint: "The sentence links the physical setting ('crumbling city streets') to the protagonist's inner state ('internal fragmentation') and mentions 'structural parallel' and 'themes.' Look for the option that interprets this connection.", 
+                solution: "The sentence functions as a piece of **critical interpretation**. It explains the technique (structural parallel) the author uses to connect the external setting to the novel's core themes (trauma and disillusionment). Option B captures this interpretive role. Correct Answer: B", 
+                correct: 'B' 
+            },
+            // Q3: Function is to provide a concrete illustration/example
+            { 
+                q: "Many organisms face trade-offs when allocating energy; an increase in energy directed toward one vital function, such as reproduction, must necessarily come at the expense of another, like defense or growth. This concept is often described by the 'Principle of Allocation.' Consider the case of the Pacific salmon, which dedicates nearly all its stored energy to its single, prodigious spawning run. $$$The extraordinary investment in a massive reproductive effort results in a predictable, simultaneous biological senescence (rapid aging) and death following the conclusion of spawning.$$$ This intense biological cost demonstrates the extreme limits and inevitable consequences of maximizing one life-history trait at the expense of all others.",
+                options: ["A) It provides a factual description of the lifespan and reproductive cycle of the Pacific salmon species.", "B) It introduces a new concept, biological senescence, for the reader to consider as a separate phenomenon from energy allocation.", "C) It serves as a compelling, real-world example that illustrates the ultimate and most severe consequence of the biological principle just defined.", "D) It offers a contrasting viewpoint, suggesting that the death of the salmon is an exception to the general rule of the Principle of Allocation."], 
+                hint: "The preceding text defines the 'Principle of Allocation' and then mentions the salmon. The sentence describes the extreme outcome of the salmon's energy allocation. The sentence's job is to connect the *principle* to the *example*.", 
+                solution: "The sentence's primary function is to serve as the **illustration** of the 'Principle of Allocation' mentioned earlier. It shows the most severe 'consequence' of that biological trade-off in action. Option C best describes this role. Correct Answer: C", 
+                correct: 'C' 
+            },
+            // Q4: Function is to explain the motive/reason for an action
+            { 
+                q: "During the Italian Renaissance, the Medici family established themselves as the preeminent power in Florence, not only through banking but through a sophisticated control of cultural output. Their commissions were instrumental in shaping the careers of artists like Michelangelo and Botticelli. This was not merely an act of civic generosity. $$$The funding of massive public works and private masterpieces was a deliberate strategy to legitimize their de facto rule, projecting an image of benevolence and piety that masked their ambitious political maneuvering.$$$ This system effectively weaponized art, transforming it into a powerful form of political propaganda and social control.",
+                options: ["A) It describes the specific types of artworks that the Medici family commissioned, such as public fountains and religious frescoes.", "B) It transitions the discussion from merely identifying the patrons (the Medici) to explaining the calculated, underlying political motive for their actions.", "C) It provides a detailed chronological account of when the Medici family first began funding artists like Michelangelo and Botticelli.", "D) It challenges the previous assertion that the Medici family was the most important patron of the arts by arguing for the prominence of other families."], 
+                hint: "The text says patronage was 'not merely an act of civic generosity.' The highlighted sentence then answers the question: *Why* did they fund art? The answer should focus on the underlying *reason* or *motive*.", 
+                solution: "The sentence's function is to **explain the true, non-obvious motive** for the Medici's patronage. It transitions the discussion from the surface observation (they commissioned art) to the deeper analysis of the political purpose ('deliberate strategy to legitimize their de facto rule'). Correct Answer: B", 
+                correct: 'B' 
+            },
+            // Q5: Function is to identify a long-term consequence
+            { 
+                q: "The earliest atmosphere on Earth, often called the primary atmosphere, was likely composed of light gases, such as hydrogen and helium, captured from the solar nebula. Because the Earth's gravity was not strong enough to hold these light elements, especially given the heat from the young planet and the Sun, this atmosphere was quickly lost to space. The subsequent or 'secondary' atmosphere formed primarily through volcanic outgassing, releasing water vapor, carbon dioxide, and ammonia from the planet’s interior. $$$This volcanic phase was critical, as the sheer volume of water vapor released eventually cooled, condensed, and fell as rain over millennia, forming the Earth's oceans.$$$ The composition then changed again with the rise of photosynthetic life.",
+                options: ["A) It shifts the topic from the composition of the secondary atmosphere to the subsequent evolution of the atmosphere due to photosynthetic organisms.", "B) It identifies the single, most crucial element (water vapor) in the secondary atmosphere and tracks its long-term consequence for the planet's surface.", "C) It details the complete list of gases released during the volcanic outgassing phase, emphasizing the abundance of carbon dioxide and ammonia.", "D) It provides background information on the formation of comets and icy asteroids, which are also sources of water vapor in the solar system."], 
+                hint: "The sentence specifically focuses on one element (water vapor) from the previous phase and describes the major physical outcome of that element on Earth (forming the oceans). Look for the option that describes this cause-and-effect relationship.", 
+                solution: "The sentence performs the function of identifying a **critical long-term consequence** (ocean formation) resulting from the specific composition of the secondary atmosphere (high water vapor content). It focuses on the result of one key component. Correct Answer: B", 
+                correct: 'B' 
+            },
+            // Q6: Function is to serve as a hypothesis/explanation
+            { 
+                q: "When I think back to my childhood home, I don't recall the exact color of the living room walls or the precise square footage of the backyard. The details are not factual data points stored in a mental file. Instead, my memories arrive as sensory impressions: the specific, dry scent of dust motes dancing in the afternoon sunbeam, or the scratchy texture of the old wool blanket on the porch swing. $$$My brain appears to have prioritized emotional resonance over perfect fidelity, reconstructing events based on how they felt rather than how they objectively occurred.$$$ This explains why the same story, recalled years apart, can shift dramatically in its minor details while retaining its core emotional truth.",
+                options: ["A) It describes the narrator’s conscious effort to alter their memories to make them more emotionally impactful and meaningful.", "B) It serves as a psychological hypothesis that explains the phenomenon described in the preceding sentences (sensory, non-factual recall).", "C) It contrasts the narrator’s memory process with the typical, data-driven way that most people recall childhood events and places.", "D) It provides a detailed, technical explanation of the neurological structures and processes involved in the human brain's memory formation."], 
+                hint: "The sentence follows a description of *what* the memory feels like (sensory impressions) and precedes a statement that starts with 'This explains why...' The highlighted sentence's job is to be the *explanation* itself.", 
+                solution: "The sentence's function is to offer a **hypothesis or general principle** that accounts for the specific observations (sensory recall) noted in the preceding text. It explains the 'why' behind the narrator's memory pattern. Correct Answer: B", 
+                correct: 'B' 
+            },
+            // Q7: Function is to explain the effect on the audience
+            { 
+                q: "Dramatic irony occurs when the audience possesses critical knowledge about a situation or a future event that a character in the play does not. This is a common and effective tool for generating tension. For example, the audience may know that a character’s friendly rival is actually a treacherous villain plotting their downfall. $$$This disparity of knowledge forces the audience to anticipate the tragic or disastrous outcome, creating a sustained sense of dread and helplessness as they watch the character unknowingly proceed toward their fate.$$$ It is the gap between what is known and what is perceived that gives this technique its power.",
+                options: ["A) It offers a further example of dramatic irony, specifically focusing on the relationship between a hero and a villain in a play.", "B) It explains the practical, measurable psychological effect that the narrative technique (dramatic irony) has on the people watching the performance.", "C) It serves as a transition, shifting the focus from the definition of dramatic irony to a discussion of other, related theatrical techniques.", "D) It argues that the audience’s superior knowledge is an undesirable outcome that actually detracts from the overall tension of the play."], 
+                hint: "The sentence uses action words like 'forces the audience to anticipate' and describes emotional states ('dread and helplessness'). It focuses on the impact on the viewer. Look for the option that describes this 'effect'.", 
+                solution: "The sentence's function is to analyze the **psychological impact** of dramatic irony on the viewer. It moves beyond defining the technique to explaining *why* it is effective (generating dread and anticipation). Correct Answer: B", 
+                correct: 'B' 
+            },
+            // Q8: Function is to introduce a solution to a problem/innovation
+            { 
+                q: "Early communication satellites, known as 'passive' satellites, were essentially large, reflective balloons. The only function they performed was bouncing signals off their metallic surface back to Earth. This method was inefficient; only a small fraction of the signal power was reflected, requiring massive, sensitive ground receivers. $$$The subsequent invention of 'active' satellites—those equipped with onboard transponders to receive, amplify, and retransmit signals—marked a fundamental paradigm shift in global telecommunications.$$$ This technological leap allowed for much clearer signals and significantly reduced the size and cost of the necessary receiving equipment.",
+                options: ["A) It provides a technical, scientific description of the internal mechanics of a transponder and how it amplifies electromagnetic signals.", "B) It serves to introduce and emphasize the importance of a technological innovation that successfully overcame the stated limitations of the prior system.", "C) It compares the cost of passive satellite construction to the much higher manufacturing costs associated with the new generation of active satellites.", "D) It argues that active satellites were ultimately less reliable than passive satellites due to the increased complexity of their electronic components."], 
+                hint: "The preceding sentences describe the *problem* (inefficient passive satellites). The highlighted sentence introduces the *solution* ('active' satellites) and emphasizes its importance ('fundamental paradigm shift').", 
+                solution: "The sentence functions to **introduce the key innovation** that resolves the limitations of the 'passive' satellites described previously. It positions the 'active' satellites as the crucial turning point, or 'paradigm shift.' Correct Answer: B", 
+                correct: 'B' 
+            },
+            // Q9: Function is to summarize the benefit/purpose of a process
+            { 
+                q: "Good scientific research does not rely on single, isolated experiments but on the ability of the broader scientific community to replicate results. If a finding cannot be independently verified by other laboratories, it is treated with skepticism, regardless of the reputation of the original researcher. This system of peer review and replication acts as a self-correcting mechanism. $$$This rigorous, communal scrutiny is what allows science to build upon reliable facts while continually discarding incorrect or unreproducible claims, ensuring long-term institutional accuracy.$$$ Consequently, the progress of science is often defined more by what it formally rejects than by what it initially accepts.",
+                options: ["A) It challenges the idea that scientific knowledge can ever be truly accurate, given the high rate of retracted or failed studies.", "B) It identifies the key steps (peer review and replication) that a researcher must follow before publishing their experimental findings.", "C) It summarizes the overall benefit and purpose of the self-correcting mechanism described, explaining why the communal scrutiny is necessary.", "D) It provides an extended example of a specific scientific claim that was initially accepted but later formally rejected due to failed replication."], 
+                hint: "The text defines the mechanism ('self-correcting mechanism'). The highlighted sentence then explains *what* this mechanism accomplishes ('allows science to build upon reliable facts... discarding incorrect claims'). Look for the option that describes this summarizing role.", 
+                solution: "The sentence's function is to **synthesize the purpose** of the system just described (replication and peer review). It explains the positive outcome of the 'self-correcting mechanism'—namely, increased accuracy and reliability. Correct Answer: C", 
+                correct: 'C' 
+            },
+            // Q10: Function is to introduce the central conflict
+            { 
+                q: "Composer Alex North was known for his unconventional approach to scoring films. Unlike many of his contemporaries who relied on sweeping, recognizable romantic themes, North used dissonance and complex polytonality to create a sense of unease and psychological depth. His score for A Streetcar Named Desire was a landmark achievement, introducing jazz elements into the traditionally orchestral film score. $$$His distinct, modernistic style, which prioritized psychological texture over melodic comfort, initially met with resistance from studio executives who preferred more conventional, easily digestible music.$$$ This tension between artistic vision and commercial expectation would define much of his career.",
+                options: ["A) It provides a detailed musical analysis of the specific polytonal structures North used in his film scores, particularly A Streetcar Named Desire.", "B) It introduces a key conflict in the composer's career, showing how his innovative artistic method created friction within the commercial environment of the film industry.", "C) It contrasts Alex North's musical style with the styles of his contemporaries, suggesting his music was objectively more complex and superior.", "D) It offers a factual statement about the professional and contractual obligations that North had to fulfill for the various film studios he worked for."], 
+                hint: "The sentence describes North's style ('artistic vision') and then introduces a negative reaction ('resistance from studio executives'—the 'commercial expectation'). The word 'tension' follows this sentence. Look for the option that describes this clash.", 
+                solution: "The sentence functions to **establish the central dramatic conflict** of North's career. It pits his 'distinct, modernistic style' against the 'resistance from studio executives,' which the following sentence explicitly calls 'This tension.' Correct Answer: B", 
+                correct: 'B' 
+            }
+        ];
+
+        // Call renderHomePage to load the new content on initial page load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHomePage();
+        });
+
+    </script>
+</body>
+</html>
